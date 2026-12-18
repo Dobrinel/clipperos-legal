@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>ClipperOS - conectare TikTok</title>
+</head>
+<body>
+<p id="msg">Se revine în ClipperOS…</p>
+<script>
+// Pagină statică publică (redirect URI HTTPS cerut de TikTok). Nu trimite nimic nicăieri:
+// mută code/state în fragmentul URL-ului dashboard-ului local (tunel SSH), ca să nu apară în loguri.
+(function () {
+    var q = new URLSearchParams(location.search);
+    var m = /^(\d{4,5})\.[A-Za-z0-9_-]{20,}$/.exec(q.get("state") || "");
+    var port = m && Number(m[1]);
+    if (!port || port < 1024 || port > 65535) {
+        document.getElementById("msg").textContent = "Cerere invalidă. Pornește conectarea din dashboard-ul ClipperOS.";
+        return;
+    }
+    var keep = new URLSearchParams();
+    ["code", "state", "scopes", "error", "error_description"].forEach(function (k) {
+        if (q.has(k)) keep.set(k, q.get(k));
+    });
+    location.replace("http://localhost:" + port + "/dashboard#tiktok=" + encodeURIComponent(keep.toString()));
+})();
+</script>
+</body>
+</html>
